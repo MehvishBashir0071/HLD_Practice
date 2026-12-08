@@ -1,0 +1,57 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: url_lb
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app-1
+      - app-2
+
+  app-1:
+    build: ./app
+    container_name: url_app_1
+    environment:
+      - SERVER_NAME=app-1
+      - MACHINE_ID=1
+      - REDIS_HOST=redis
+      - DB_HOST=postgres
+      - DB_NAME=urlshortener
+      - DB_USER=postgres
+      - DB_PASS=postgres
+    depends_on:
+      - redis
+      - postgres
+
+  app-2:
+    build: ./app
+    container_name: url_app_2
+    environment:
+      - SERVER_NAME=app-2
+      - MACHINE_ID=2
+      - REDIS_HOST=redis
+      - DB_HOST=postgres
+      - DB_NAME=urlshortener
+      - DB_USER=postgres
+      - DB_PASS=postgres
+    depends_on:
+      - redis
+      - postgres
+
+  redis:
+    image: redis:7-alpine
+    container_name: url_redis
+    ports:
+      - "6379:6379"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: url_postgres
+    environment:
+      - POSTGRES_DB=urlshortener
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5432:5432"
